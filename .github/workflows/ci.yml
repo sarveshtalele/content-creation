@@ -54,6 +54,8 @@ jobs:
         with: { python-version: '3.13' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Test dependency (Pillow, for the e2e motion and frame checks)
+        run: python -m pip install --quiet pillow
       - name: Runtime (headless Chromium, ffmpeg)
         shell: bash
         run: |
