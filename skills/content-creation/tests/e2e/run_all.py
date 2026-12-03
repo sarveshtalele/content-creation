@@ -51,7 +51,9 @@ def collect(work, dest, pats):
 
 def run(out, only):
     R = []; wk = os.path.join(out, '_work'); os.makedirs(wk, exist_ok=True)
-    def rec(name, ok, secs, files, **kw): R.append({'media': name, 'ok': bool(ok), 'seconds': secs, 'files': [os.path.relpath(f, out) for f in files], **kw}); print(('PASS ' if ok else 'FAIL ') + name, secs, 's', flush=True)
+    def rec(name, ok, secs, files, **kw):
+        R.append({'media': name, 'ok': bool(ok), 'seconds': secs, 'files': [os.path.relpath(f, out) for f in files], **kw}); print(('PASS ' if ok else 'FAIL ') + name, secs, 's', flush=True)
+        if not ok: [print('     ', k, '=', str(v)[:600], flush=True) for k, v in kw.items() if v]   # why it failed, in CI logs too
 
     if 'gif' in only:
         for fx in ('funnel', 'https', 'chart', 'arch', 'panels', 'loop'):

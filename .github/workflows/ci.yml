@@ -72,6 +72,7 @@ jobs:
           name: showcase-${{ matrix.os }}
           path: |
             ${{ runner.temp }}/showcase/REPORT.md
+            ${{ runner.temp }}/showcase/results.json
             ${{ runner.temp }}/showcase/gif/**/*.png
             ${{ runner.temp }}/showcase/banner/*.png
           if-no-files-found: ignore
