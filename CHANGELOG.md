@@ -23,6 +23,7 @@
   - **New samples:** the stage-panels and agent-loop GIFs.
   - **Regenerated:** every GIF sample.
 - **GIF header:** the Claude mark is placed from the title's measured width, so it never touches a short, wide title.
+- **Works without ffprobe:** the GIF's 4:5 review gate reads the size from the GIF header when `ffprobe` is missing (setup installs only `ffmpeg`). It no longer fails on machines and CI runners that have only `ffmpeg`.
 - **CI:**
   - The workflow file parses again (the concurrency block).
   - The render job installs Pillow for the e2e motion checks.
