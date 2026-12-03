@@ -21,7 +21,13 @@ const SRC = 'Most free trials end before data. Of 1,000 visitors who see the pri
 
 try {
   // Gallery (home): every design, motion on hover, ranking, the side panel
-  await go('home'); check(await page.locator('h1').innerText() === 'Gallery', 'Gallery is the home page');
+  await go('home'); check(await page.locator('h1').innerText() === 'Dashboard', 'Dashboard is the home page');
+  check(await page.locator('.kpi').count() === 4 && await page.locator('#src').count() === 1, 'Dashboard shows the counts and Start something new');
+  await go('brand'); check((await page.locator('#b-name').inputValue()).length >= 2 && await page.locator('.preview').count() === 1, 'Brand page shows your CTA with a live preview');
+  await go('gallery'); check(await page.locator('h1').innerText() === 'Gallery', 'Gallery opens from the side rail');
+  await page.getByRole('tab', { name: /^Architecture/ }).click(); await pause(500);
+  check(await page.locator('.gcard[data-id="arch/loop"]').count() === 1 && await page.locator('.gcard[data-id="arch-loop"]').count() === 1, 'Architecture tab lists the agent loop (GIF and slide)');
+  await page.getByRole('tab', { name: /^All/ }).click(); await pause(400);
   check(await page.locator('.gcard').count() >= 60, `Gallery lists every design (${await page.locator('.gcard').count()})`);
   await page.getByRole('tab', { name: /^GIF/ }).click(); await pause(600);
   const g0 = page.locator('.gcard').first(); await g0.hover(); await pause(1800);
@@ -80,7 +86,7 @@ try {
   check(await page.locator('.msg.ok').count() >= 1 && await page.locator('.msg.err').count() === 0, 'Walkthrough: every step verified and the Reel rendered');
 
   // Library
-  await go('library'); check(await page.locator('.item').count() >= 1, 'Library lists what was made'); await pause(1200);
+  await go('library'); check(await page.locator('h1').innerText() === 'Projects' && await page.locator('.item').count() >= 1, 'Projects lists what was made'); await pause(1200);
   await page.goto(URL.replace('/?', '/catalog?')); await page.waitForSelector('h1'); await pause(900);
   const cat = await page.evaluate(async () => { const im = [...document.images]; im.forEach(i => i.loading = 'eager'); await Promise.all(im.map(i => i.decode().catch(() => null))); return { n: im.length, broken: im.filter(i => !i.naturalWidth).length }; });
   check(cat.n >= 50 && cat.broken === 0, `Design catalogue shows every design (${cat.n} samples, ${cat.broken} broken)`); await page.mouse.wheel(0, 1400); await pause(1200);

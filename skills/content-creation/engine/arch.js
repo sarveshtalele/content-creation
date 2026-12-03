@@ -180,7 +180,75 @@ function panels(root, A, B) {
   return { edges, icons, panels: bgs.map(b => b.el) };
 }
 
+// —— loop: an agent-loop diagram. Numbered step cards top to bottom, a dashed loop bracket around the steps that repeat (with a
+// "next try" arrow back), and side panels (memory, guardrails, human review, done) joined to their step by labelled dashed arrows ——
+function loopd(root, A, B) {
+  const T = [[C.greenSoft, C.green, '#DCE5CD'], [C.blueSoft, C.blue, '#D3E2F1'], ['#F1EBF7', '#8B6FB8', '#E2D6EF'], [C.claySoft, C.clay, '#F6D9C9']];
+  const TONE = { memory: '#5C4486', guardrail: '#2F3A2A', human: '#6B4A35', done: C.greenD };
+  const st = A.steps, n = st.length, L = A.loop, side = A.side || [], hasSide = side.length > 0;
+  const G = 120, sw = hasSide ? 230 : 0, mx = B.x + 26, mw = B.w - 26 - (hasSide ? sw + G : 0), gap = 30, tag = L ? 34 : 0;
+  const sh = Math.min(140, (B.h - gap * (n - 1) - tag - (L ? 18 : 0)) / n), lw = Math.min(140, mw * .23);
+  const Y = []; let y = B.y + (B.h - (sh * n + gap * (n - 1) + tag + (L ? 18 : 0))) / 2;
+  st.forEach((_, k) => { if (L && k === L.from) y += tag; Y.push(y); y += sh + gap; });
+  if (L) {   // the loop bracket and its label pill, drawn first so the steps sit on top
+    const top = Y[L.from] - 22, bot = Y[L.to] + sh + 18;
+    card(root, { x: mx - 22, y: top, w: mw + 40, h: bot - top, r: 22, fill: 'transparent', bd: '#A9A69B', bw: 2.5, shadow: false, bg: true, css: 'border-style:dashed;' });
+    const pw = Math.min(260, L.label.length * 13 + 44);
+    const pill = E(root, 'abs', `left:${f1(mx)}px;top:${f1(top - 20)}px;width:${f1(pw)}px;height:40px;background:#141413;border-radius:20px`);   // the label lives inside its pill, so contrast is measured against it
+    tx(pill, 'ar-ll', L.label.toUpperCase(), { x: 0, y: 0, w: pw, h: 40, size: fitSize(L.label.toUpperCase(), { w: pw - 30, h: 34, max: 21, min: 20, weight: 800 }), weight: 800, color: '#fff', align: 'center', ls: .04 });
+  }
+  const svg = svgLayer(root, 1080, 1920), edges = [], icons = [], cards = [];
+  const arrow = (pts, color, dash, both) => { const d = 'M' + pts.map(p => p.map(f1).join(' ')).join('L');
+    path(svg, d, { stroke: color, w: 2.8, dash: dash || '7 7' }); const [a, b] = pts.slice(-2); arrowHead(svg, b[0], b[1], b[0] - a[0], b[1] - a[1], color, false);
+    if (both) { const [c, e] = pts.slice(0, 2); arrowHead(svg, c[0], c[1], c[0] - e[0], c[1] - e[1], color, false); }
+    edges.push({ path: NS(svg, 'path', { d, fill: 'none', stroke: 'none' }), color }); };
+  const note = (id, text, x, y, color, w = 190) => tx(root, id, text, { x, y: y - 15, w, h: 30, size: fitSize(text, { w: w - 10, h: 28, max: 20, min: 20, weight: 600 }), weight: 600, color: color || C.mid, css: `background:${C.bg};padding:0 5px;width:auto;max-width:${w}px;` });
+  st.forEach((s, k) => {
+    const [bg, bd, lb] = T[k % 4], x = mx, y0 = Y[k];
+    const c = card(root, { x, y: y0, w: mw, h: sh, r: 18, fill: bg, bd, bw: 2.5, shadow: false }); cards.push(c);
+    card(root, { x: x + 9, y: y0 + 9, w: lw, h: sh - 18, r: 13, fill: lb, bd: lb, bw: 0, shadow: false, bg: true });
+    E(root, 'abs', `left:${f1(x + 9 + lw / 2 - 21)}px;top:${f1(y0 + 16)}px;width:42px;height:42px;border-radius:50%;background:${C.ink};color:#fff;font:700 22px Inter,sans-serif;display:flex;align-items:center;justify-content:center`, String(k + 1));
+    tx(root, 'ar-lt' + k, s.title, { x: x + 14, y: y0 + 62, w: lw - 10, h: sh - 74, size: fitSize(s.title, { w: lw - 16, h: sh - 76, max: 21, min: 20, weight: 600, lh: 1.08 }), weight: 600, align: 'center', wrap: true, lh: 1.08, css: 'align-items:flex-start;' });
+    const cx0 = x + lw + 24, cw = mw - lw - 34 - (s.file ? 150 : 0);
+    if (s.items) {
+      const m = s.items.length, cell = cw / m;
+      s.items.forEach((it, j) => { const ix = cx0 + cell * j + cell / 2, is = Math.min(46, sh * .36), iy = y0 + sh / 2 - is / 2 - 16;
+        const el = E(root, 'abs', `left:${f1(ix - is / 2)}px;top:${f1(iy)}px;width:${f1(is)}px;height:${f1(is)}px;display:flex;align-items:center;justify-content:center`, icon(it.icon, Math.round(is * (it.icon.startsWith('logo:') ? 1 : .86)), C.ink, 2));
+        icons.push({ el, color: bd });
+        tx(root, `ar-li${k}-${j}`, it.label, { x: ix - cell / 2 + 4, y: iy + is + 4, w: cell - 8, h: 52, size: fitSize(it.label, { w: cell - 12, h: 50, max: 20, min: 20, weight: 600, lh: 1.05 }), weight: 600, align: 'center', wrap: true, lh: 1.05, css: 'align-items:flex-start;' }); });
+    } else if (s.checklist) {
+      const m = s.checklist.length, rh = Math.min(38, (sh - 20) / m);
+      s.checklist.forEach((t, j) => { const ry = y0 + sh / 2 - (m * rh) / 2 + j * rh;
+        E(root, 'abs', `left:${f1(cx0 + 6)}px;top:${f1(ry + rh / 2 - 10)}px;width:20px;height:20px;border:2.5px solid ${bd};border-radius:5px;background:#fff;box-sizing:border-box`);
+        tx(root, `ar-lc${k}-${j}`, t, { x: cx0 + 38, y: ry, w: cw - 44, h: rh, size: fitSize(t, { w: cw - 48, h: rh - 2, max: 22, min: 20, weight: 600 }), weight: 600 }); });
+    } else if (s.question) {
+      const dw = Math.min(300, cw * .8), dh = Math.min(96, sh - 20), qx = cx0 + (cw - dw) / 2, qy = y0 + (sh - dh) / 2;
+      E(root, 'abs', `left:${f1(qx)}px;top:${f1(qy)}px;width:${f1(dw)}px;height:${f1(dh)}px`, `<svg width="${f1(dw)}" height="${f1(dh)}" style="display:block;overflow:visible"><path d="${roundPts([[dw / 2, 2], [dw - 2, dh / 2], [dw / 2, dh - 2], [2, dh / 2]], 12, true)}" fill="#fff" stroke="${bd}" stroke-width="3"/></svg>`);   // above its card
+      tx(root, 'ar-lq' + k, s.question, { x: qx + dw * .17, y: qy + dh * .22, w: dw * .66, h: dh * .56, size: fitSize(s.question, { w: dw * .64, h: dh * .52, max: 22, min: 20, weight: 700, lh: 1.05 }), weight: 700, align: 'center', wrap: true, lh: 1.05 });
+    }
+    if (s.file) tx(root, 'ar-lf' + k, s.file, { x: x + mw - 158, y: y0 + sh / 2 - 22, w: 140, h: 44, size: fitSize(s.file, { w: 120, h: 40, max: 20, min: 20, weight: 700, font: 'mono' }), weight: 700, font: 'mono', color: bd, align: 'center', css: `background:#fff;border:2px solid ${bd};border-radius:10px;box-sizing:border-box;` });
+    if (k < n - 1) { const ax = x + mw * .5, a1 = y0 + sh + 2, a2 = Y[k + 1] - 3; arrow([[ax, a1], [ax, a2]], C.ink); if (s.next) note('ar-ln' + k, s.next, ax + 14, (a1 + a2) / 2 + (L && k + 1 === L.from ? -12 : 0), C.mid, Math.min(300, mw * .5)); }
+  });
+  if (L) {   // "next try": from the last loop step back to the first, on the left
+    const xb = mx - 12, y1 = Y[L.to] + sh / 2, y2 = Y[L.from] + sh / 2; arrow([[mx, y1], [xb, y1], [xb, y2], [mx, y2]], C.mid, '6 7');
+    if (L.back) tx(root, 'ar-lb', L.back, { x: B.x - 6, y: (y1 + y2) / 2 - 26, w: 62, h: 52, size: 20, weight: 600, color: C.mid, align: 'center', wrap: true, lh: 1.05, css: `background:${C.bg};` });
+  }
+  side.forEach((d, j) => {   // side panels on the right, level with their step
+    const col = TONE[d.tone] || C.mid, sx = mx + mw + G, y0 = Y[d.step], ph = Math.min(sh + gap - 8, 140), py = y0 + (sh - ph) / 2, hh = 42;   // taller than the step, never touching the next panel
+    card(root, { x: sx, y: py, w: sw, h: ph, r: 14, fill: '#fff', bd: col, bw: 2.5, shadow: false, css: 'overflow:hidden;' });
+    E(root, 'abs', `left:${f1(sx + 2)}px;top:${f1(py + 2)}px;width:${f1(sw - 4)}px;height:${hh}px;background:${col};border-radius:12px 12px 0 0`);
+    tx(root, 'ar-sd' + j, d.title, { x: sx + 10, y: py + 4, w: sw - 20, h: hh - 4, size: fitSize(d.title, { w: sw - 24, h: hh - 8, max: 21, min: 20, weight: 700 }), weight: 700, color: '#fff', align: 'center' });
+    const el = E(root, 'abs', `left:${f1(sx + 14)}px;top:${f1(py + hh + (ph - hh) / 2 - 20)}px;width:40px;height:40px;display:flex;align-items:center;justify-content:center`, icon(d.icon, 38, col, 2)); icons.push({ el, color: col });
+    tx(root, 'ar-st' + j, d.text, { x: sx + 62, y: py + hh + 6, w: sw - 72, h: ph - hh - 12, size: fitSize(d.text, { w: sw - 76, h: ph - hh - 16, max: 20, min: 20, weight: 500, lh: 1.15 }), weight: 500, wrap: true, lh: 1.15 });
+    const ay = y0 + sh / 2, x1 = mx + mw + 4, x2 = sx - 4, dir = d.dir || 'to';
+    arrow(dir === 'from' ? [[x2, ay], [x1, ay]] : [[x1, ay], [x2, ay]], col, '6 6', dir === 'both');
+    if (d.label) tx(root, 'ar-sl' + j, d.label, { x: x1 + 2, y: ay - 62, w: G - 12, h: 52, size: fitSize(d.label, { w: G - 16, h: 50, max: 20, min: 20, weight: 600, lh: 1.05 }), weight: 600, color: col, align: 'center', wrap: true, lh: 1.05, css: 'align-items:flex-end;' });
+  });
+  return { edges, icons, panels: cards };
+}
+
 export function renderArch(root, A, B) {
+  if (A.style === 'loop') return loopd(root, A, B);
   if (A.style === 'panels') return panels(root, A, B);
   if (A.style === 'flow') return flow(root, A, B);
   if (A.style === 'sequence') return sequence(root, A, B);

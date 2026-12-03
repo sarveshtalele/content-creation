@@ -45,7 +45,8 @@ At 100% gates, the reviewer opens `out/review/*.png` and writes `attest.json` wi
 | `scripts/logos.py` | logo resolution, the grounding rule, logo collection from a story |
 | `tests/test_install.py` | the installer in a throwaway home on any OS: install for all three agents, upgrade from explainer-studio 3.x, hooks merged with yours (no duplicates), the registered hook runs, uninstall removes only ours |
 | `scripts/selftest.py` | every fixture ingests, checks and picks; a build without an approved plan is refused |
-| `tests/e2e/run_all.py` | real renders of every media: GIFs (including stage panels with logos), carousel, 21 chart slides, five architecture styles, 25 thumbnails, the newsletter banner at three sizes, Reel, walkthrough, and a Playwright tour of the Design Studio |
+| `tests/e2e/run_all.py` | real renders of every media: GIFs (including stage panels and the agent loop, with logos), carousel, 21 chart slides, six architecture styles as two carousels, 25 thumbnails, the newsletter banner at three sizes, Reel, walkthrough; the Design Studio layout audit (`ui`) and a Playwright tour of every page (`app`) |
+| `tests/e2e/ui_audit.mjs` | every page and gallery tab at 1440, 900 and 390 px: no text under 12 px, nothing cut off or spilling, no sideways scrolling, even gallery rows, full-width grids, images that fill their frame |
 
 ## Known limits
 

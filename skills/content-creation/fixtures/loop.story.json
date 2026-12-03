@@ -1,0 +1,27 @@
+{
+ "meta": {"title": "How content-creation works", "slug": "how-content-creation-works"},
+ "gif": {
+  "template": "arch",
+  "title": "How content-creation works",
+  "subtitle": "You approve the plan and the result",
+  "arch": {
+   "style": "loop",
+   "steps": [
+    {"title": "Source", "items": [{"icon": "doc", "label": "Article"}, {"icon": "globe", "label": "URL"}, {"icon": "logo:github", "label": "GitHub repo"}, {"icon": "pencil", "label": "Notes"}]},
+    {"title": "Ingest and rank", "items": [{"icon": "file", "label": "source.md"}, {"icon": "search", "label": "Decision matrix"}, {"icon": "list", "label": "Ranked designs"}]},
+    {"title": "Plan with you", "checklist": ["Questions", "Design ID", "Logos and icons"], "file": "plan.md", "next": "approved plan"},
+    {"title": "Build", "items": [{"icon": "logo:playwright", "label": "Playwright"}, {"icon": "logo:python", "label": "Python"}, {"icon": "logo:nodejs", "label": "Node.js"}], "next": "repeats until gates pass"},
+    {"title": "Collect results", "items": [{"icon": "layers", "label": "GIF"}, {"icon": "file", "label": "MP4"}, {"icon": "check", "label": "Pass"}, {"icon": "wrench", "label": "Fix"}]},
+    {"title": "Review", "question": "Gates pass?", "next": "not yet"},
+    {"title": "Fix the story", "items": [{"icon": "pencil", "label": "Rewords"}, {"icon": "refresh", "label": "Swaps"}, {"icon": "users", "label": "Asks you"}, {"icon": "pause", "label": "Stops"}]}
+   ],
+   "loop": {"from": 3, "to": 6, "label": "Build loop", "back": "try again"},
+   "side": [
+    {"title": "Human review", "tone": "human", "icon": "users", "text": "You type approve plan", "step": 2, "label": "first gate"},
+    {"title": "Memory", "tone": "memory", "icon": "database", "text": "story.json, plan.md and your brand", "step": 3, "label": "read and write", "dir": "both"},
+    {"title": "Guardrails", "tone": "guardrail", "icon": "shield", "text": "Approval hooks, source grounding", "step": 4, "label": "constrain", "dir": "from"},
+    {"title": "Delivered", "tone": "done", "icon": "rocket", "text": "You type approve final; final files", "step": 5, "label": "gates pass"}
+   ]
+  }
+ }
+}

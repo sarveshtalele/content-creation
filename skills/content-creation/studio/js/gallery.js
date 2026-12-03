@@ -2,58 +2,66 @@
 // its ID, what it is for, and what you can do with it (prepare a request for your agent, or edit and render it right here).
 import { $, $$, el, api, u, S, analyze, field, results, busy, request, byId, clone } from './core.js';
 
-const MEDIA = [['all', 'All'], ['gif', 'GIF'], ['carousel', 'Carousel'], ['reel', 'Reel'], ['thumbnail', 'Thumbnails'], ['walkthrough', 'Walkthrough']];
+const MEDIA = [['all', 'All'], ['gif', 'GIF'], ['architecture', 'Architecture'], ['carousel', 'Carousel'], ['reel', 'Reel'], ['thumbnail', 'Thumbnails and banners'], ['walkthrough', 'Walkthrough']];
+const inTab = (it, k) => k === 'all' || (k === 'architecture' ? it.category === 'Architecture' : it.media === k);
 const TYPE2DESIGN = t => ({ cone: 'info-cone', ring: 'info-cone', tower: 'info-cone', funnel: 'info-cone', stat: 'info-stat', bars: 'info-bars', stack: 'info-stack', loop: 'info-loop', compare: 'info-compare', grid: 'info-grid', arch: 'arch-cloud' }[t] || 'chart-' + t);
-const G = { items: [], media: 'all', cat: '', q: '', ranked: true };
+const SECTION = { Architecture: 'a whole post as one diagram: GIF, video, image or slide', Data: 'real figures from your source', Process: 'steps in order', 'Lists and frameworks': 'ideas, tools and pillars', Covers: 'the first slide of a carousel',
+  Infographics: 'one idea per slide', 'Reel covers': 'the 1080x1920 cover of a Reel', Reels: 'narrated vertical video', 'Thumbnails and blog covers': 'YouTube, Open Graph, LinkedIn newsletter, dev.to, Hashnode', 'Walkthrough videos': 'a real guide, every step verified' };
+const G = { items: [], media: 'all', q: '', ranked: true, logos: false, motion: false };
 try { Object.assign(G, JSON.parse(sessionStorage.getItem('es.gallery') || '{}')); } catch {}
-const save = () => { try { sessionStorage.setItem('es.gallery', JSON.stringify({ media: G.media, cat: G.cat, q: G.q, ranked: G.ranked })); } catch {} };
+const save = () => { try { sessionStorage.setItem('es.gallery', JSON.stringify({ media: G.media, q: G.q, ranked: G.ranked, logos: G.logos, motion: G.motion })); } catch {} };
 
 function rankOf(it) {   // position in the decision matrix's ranking for the analysed source (lower is better), or null
   const A = S.analysis; if (!A) return null;
-  if (it.media === 'gif') { const i = A.gif.findIndex(g => g.template === it.id); return i < 0 ? null : i; }
+  if (it.media === 'gif') { const i = A.gif.findIndex(g => g.template === it.id.split('/')[0]); return i < 0 ? null : i + (it.id.includes('/') ? .3 : 0); }
   if (it.media === 'carousel') { const ids = A.carousel.map(c => TYPE2DESIGN(c.type)); const i = ids.indexOf(it.id); if (i >= 0) return i; if (it.id.startsWith('arch-') && ids.includes('arch-cloud')) return ids.indexOf('arch-cloud') + .5; return null; }
   return null;
 }
-function whyOf(it) { const A = S.analysis; if (!A) return ''; if (it.media === 'gif') { const g = A.gif.find(x => x.template === it.id); return g ? g.why : ''; } const c = A.carousel.find(x => TYPE2DESIGN(x.type) === it.id); return c ? 'Fits ' + c.for.toLowerCase() : ''; }
+function whyOf(it) { const A = S.analysis; if (!A) return ''; if (it.media === 'gif') { const g = A.gif.find(x => x.template === it.id.split('/')[0]); return g ? g.why : ''; } const c = A.carousel.find(x => TYPE2DESIGN(x.type) === it.id); return c ? 'Fits ' + c.for.toLowerCase() : ''; }
 
 export async function galleryPage(m) {
   if (!G.items.length) G.items = (await api('/api/gallery')).items;
-  m.append(el('h1', { text: 'Gallery' }), el('p', { class: 'lede', text: 'Every design content-creation can make, in every media. Hover a card to see it move; open it for its ID, what it is for, and to render it here or prepare a request for your agent. Paste your source to rank the gallery for your content.' }));
-  // —— analyse (optional) ——
+  const qm = new URLSearchParams(((location.hash || '').split('?')[1]) || '').get('m'); if (qm && MEDIA.some(([k]) => k === qm)) G.media = qm;
+  m.append(el('h1', { text: 'Gallery' }), el('p', { class: 'lede', text: 'Every design, grouped by what it explains. Hover a card to see it move; open it for its ID, a larger preview and what to do next. Paste your source on the Dashboard, or below, to see which fit it best.' }));
   const ta = el('textarea', { id: 'src', placeholder: 'Optional: paste your source to rank the designs for it…', style: 'min-height:84px' }); ta.value = S.source;
   ta.addEventListener('input', () => { S.source = ta.value; try { sessionStorage.setItem('es.source', ta.value); } catch {} });
-  const go = el('button', { class: 'btn pri', type: 'button', text: S.analysis ? 'Re-rank for this text' : 'Rank for my content' }), msg = el('div');
-  const shapes = el('div', { class: 'shapes', style: 'margin-top:10px' });
+  const go = el('button', { class: 'btn pri', type: 'button', text: S.analysis ? 'Re-rank for this text' : 'Rank for my content' }), msg = el('div'), shapes = el('div', { class: 'shapes', style: 'margin-top:10px' });
   const showShapes = () => { shapes.innerHTML = ''; if (S.analysis) S.analysis.shapes.forEach((s, i) => shapes.append(el('span', { class: 'chip ' + (i ? 'blue' : 'clay'), title: s.signals.join(', '), text: s.label }))); };
-  go.onclick = async () => { go.disabled = true; go.textContent = 'Ranking…'; const R = await analyze(ta.value); go.disabled = false; go.textContent = 'Re-rank for this text'; msg.innerHTML = ''; if (R.error) msg.append(el('div', { class: 'msg err', role: 'alert', text: R.error })); showShapes(); G.ranked = true; draw(); };
-  m.append(el('details', { class: 'card pad', style: 'margin-bottom:20px', open: !S.analysis || undefined }, el('summary', { style: 'cursor:pointer;font-weight:700' }, S.analysis ? 'Ranked for your content' : 'Rank the gallery for your content'), el('div', { style: 'margin-top:12px' }, ta, el('div', { class: 'row', style: 'margin-top:10px' }, go), msg, shapes)));
+  go.onclick = async () => { go.disabled = true; go.textContent = 'Ranking…'; const R = await analyze(ta.value); go.disabled = false; go.textContent = 'Re-rank for this text'; msg.innerHTML = ''; if (R.error) msg.append(el('div', { class: 'msg err', role: 'alert', text: R.error })); showShapes(); G.ranked = true; syncChips(); draw(); };
+  m.append(el('details', { class: 'card pad', style: 'margin-bottom:20px', open: !S.analysis || undefined }, el('summary', { style: 'cursor:pointer;font-weight:700' }, S.analysis ? 'Ranked for your content' : 'Rank the gallery for your content'), el('div', { style: 'margin-top:12px' }, el('label', { for: 'src', class: 'sr' }, 'Source'), ta, el('div', { class: 'row', style: 'margin-top:10px' }, go), msg, shapes)));
   showShapes();
-  // —— filters ——
-  const tabs = el('div', { class: 'tabs', role: 'tablist', style: 'margin-bottom:12px' });
-  MEDIA.forEach(([k, n]) => tabs.append(el('button', { type: 'button', role: 'tab', 'aria-selected': String(G.media === k), 'data-m': k, text: n + ' (' + (k === 'all' ? G.items.length : G.items.filter(i => i.media === k).length) + ')', onclick: () => { G.media = k; G.cat = ''; $$('button', tabs).forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === k))); fillCats(); draw(); } })));
-  const cats = el('select', { id: 'gcat', 'aria-label': 'Category', style: 'max-width:280px', onchange: e => { G.cat = e.target.value; draw(); } });
-  const fillCats = () => { cats.innerHTML = ''; cats.append(el('option', { value: '', text: 'All categories' })); [...new Set(G.items.filter(i => G.media === 'all' || i.media === G.media).map(i => i.category))].sort().forEach(c => cats.append(el('option', { value: c, text: c, selected: c === G.cat }))); };
-  const q = el('input', { type: 'text', id: 'gq', placeholder: 'Search designs', 'aria-label': 'Search designs', style: 'max-width:240px', value: G.q, oninput: e => { G.q = e.target.value.toLowerCase(); draw(); } });
-  const rk = el('label', { class: 'row', style: 'gap:8px;font-weight:600' }, (() => { const c = el('input', { type: 'checkbox', id: 'grk' }); c.checked = G.ranked; c.onchange = () => { G.ranked = c.checked; draw(); }; return c; })(), 'Best fit first');
-  m.append(tabs, el('div', { class: 'row', style: 'margin-bottom:18px' }, cats, q, rk));
-  const grid = el('div', { class: 'ggrid' }), count = el('p', { class: 'note', style: 'margin:0 0 10px' }); m.append(count, grid);
+  const tabs = el('div', { class: 'tabs', role: 'tablist', style: 'margin-bottom:14px' });
+  MEDIA.forEach(([k, n]) => tabs.append(el('button', { type: 'button', role: 'tab', 'aria-selected': String(G.media === k), 'data-m': k, text: n + ' ' + G.items.filter(i => inTab(i, k)).length, onclick: () => { G.media = k; $$('button', tabs).forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === k))); draw(); } })));
+  const q = el('input', { type: 'text', id: 'gq', placeholder: 'Search designs', 'aria-label': 'Search designs', value: G.q, oninput: e => { G.q = e.target.value.toLowerCase(); draw(); } });
+  const chip = (key, text) => el('button', { class: 'chip', type: 'button', 'data-k': key, 'aria-pressed': String(!!G[key]), text, onclick: e => { G[key] = !G[key]; e.target.setAttribute('aria-pressed', String(G[key])); draw(); } });
+  const chips = [chip('ranked', 'Best fit first'), chip('logos', 'With official logos'), chip('motion', 'Animated')], syncChips = () => chips.forEach(c => c.setAttribute('aria-pressed', String(!!G[c.dataset.k])));
+  const count = el('p', { class: 'note', style: 'margin:4px 0 0' }), box = el('div');
+  m.append(tabs, el('div', { class: 'filters' }, q, ...chips), count, box);
   function draw() {
-    save(); grid.innerHTML = '';
-    let L = G.items.filter(i => (G.media === 'all' || i.media === G.media) && (!G.cat || i.category === G.cat) && (!G.q || (i.name + ' ' + i.tag + ' ' + i.id + ' ' + i.category).toLowerCase().includes(G.q)));
-    if (G.ranked && S.analysis) L = L.map((it, k) => ({ it, r: rankOf(it), k })).sort((a, b) => (a.r ?? 999) - (b.r ?? 999) || a.k - b.k).map(x => x.it);
-    count.textContent = `${L.length} design${L.length === 1 ? '' : 's'}` + (G.ranked && S.analysis ? ' · best fit for your content first' : '');
-    if (!L.length) { grid.append(el('div', { class: 'empty', text: 'No designs match.' })); return; }
-    L.forEach(it => grid.append(gcard(it)));
+    save(); box.innerHTML = '';
+    let L = G.items.filter(i => inTab(i, G.media) && (!G.logos || i.logos) && (!G.motion || i.motion) && (!G.q || (i.name + ' ' + i.tag + ' ' + i.id + ' ' + i.category).toLowerCase().includes(G.q)));
+    const ranked = G.ranked && S.analysis;
+    if (ranked) L = L.map((it, k) => ({ it, r: rankOf(it), k })).sort((a, b) => (a.r ?? 999) - (b.r ?? 999) || a.k - b.k).map(x => x.it);
+    count.textContent = `${L.length} design${L.length === 1 ? '' : 's'}` + (ranked ? ' · best fit for your content first' : '');
+    if (!L.length) { box.append(el('div', { class: 'empty', text: 'No designs match.' })); return; }
+    const groups = ranked && G.media === 'all' ? [['Best fit for your content', L]] : [...L.reduce((acc, it) => acc.set(it.category, [...(acc.get(it.category) || []), it]), new Map())];
+    for (const [cat, items] of groups) {
+      box.append(el('div', { class: 'gsec' }, el('h2', { text: cat }), el('span', { text: SECTION[cat] || '' })));
+      for (const shape of ['4/5', '9/16', '16/9']) {   // one shape per grid, so every row lines up
+        const part = items.filter(i => (i.aspect || '4/5') === shape); if (!part.length) continue;
+        const grid = el('div', { class: 'ggrid' + (shape === '16/9' ? ' wide' : '') }); part.forEach(it => grid.append(gcard(it))); box.append(grid);
+      }
+    }
   }
-  fillCats(); draw();
+  draw();
 }
 
 function gcard(it) {
-  const r = rankOf(it), sheet = el('span', { class: 'gsheet', style: `aspect-ratio:${it.aspect}` }, el('img', { src: u('/samples/' + it.img), alt: 'Sample of ' + it.name, loading: 'lazy' }));
+  const r = rankOf(it), sheet = el('span', { class: 'gsheet' + (it.aspect === '9/16' ? ' tall' : '') }, el('img', { src: u('/samples/' + it.img), alt: 'Sample of ' + it.name, loading: 'lazy' }));
   if (it.motion) sheet.append(el('span', { class: 'gplay', 'aria-hidden': 'true', text: '▶ moves' }));
   if (r != null && r < 3 && G.ranked) sheet.append(el('span', { class: 'rank top', text: 'Best fit #' + (Math.floor(r) + 1) }));
-  const b = el('button', { class: 'gcard' + (it.aspect === '16/9' ? ' wide' : ''), type: 'button', 'data-id': it.id, onclick: () => panel(it) }, sheet,
-    el('strong', { text: it.name }), el('small', { text: it.tag }), el('span', { class: 'gmeta' }, el('code', { text: it.id }), el('span', { class: 'chip', text: it.category })));
+  const meta = el('span', { class: 'gmeta' }, el('code', { text: it.id })); if (it.logos) meta.append(el('span', { class: 'chip ok', text: 'Official logos' }));
+  const b = el('button', { class: 'gcard', type: 'button', 'data-id': it.id, onclick: () => panel(it) }, sheet, el('span', { class: 'gtx' }, el('strong', { text: it.name }), el('small', { text: it.tag }), meta));
   if (it.motion) {   // hover (or keyboard focus) plays the real motion; leaving stops it
     const on = () => { if ($('video', sheet)) return; const v = el('video', { src: u('/samples/' + it.motion), muted: true, loop: true, playsinline: true, autoplay: true, preload: 'auto', 'aria-hidden': 'true' }); v.muted = true; sheet.append(v); v.play().catch(() => {}); };
     const off = () => { const v = $('video', sheet); if (v) v.remove(); };

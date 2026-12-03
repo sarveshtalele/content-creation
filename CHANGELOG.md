@@ -1,5 +1,33 @@
 # Changelog
 
+## 4.1.0
+
+- **New architecture style `loop` (agent loop).**
+  - **Steps:** numbered step cards, each holding items or official logos, a checklist, or a decision diamond, plus an optional file pill and arrow labels.
+  - **Loop:** a dashed bracket over the steps that repeat, with a "try again" arrow back.
+  - **Side panels:** up to 4 for memory, guardrails, human review or done, joined to their step by labelled arrows that can point either way.
+  - **Animation:** as a GIF and MP4, each step lights up in turn and dots run on every arrow.
+  - **IDs:** design `arch-loop`, GIF `arch` with style `loop`.
+  - **The README's "How it works" picture:** the plugin's own workflow drawn in this style.
+- **Design Studio redesigned as a product:**
+  - **Navigation:** a light side rail with Workspace (Dashboard, Projects, Gallery), Create and Settings.
+  - **Dashboard (new home):** what waits for your approval, with the exact line to type in your agent, and a six-step tracker per project. It is read-only and never approves.
+  - **Projects:** replaces Library. Temporary, test and sample folders and Studio quick renders no longer register as projects.
+  - **Brand and CTA page:** with a live CTA preview.
+  - **Gallery rebuilt:** sections by category; tabs including Architecture and Thumbnails and banners; filters for best fit, official logos and animated; 4 columns on desktop. Every card in a row has the same height, and banners use a wide 16:9 grid.
+- **Text that fits:**
+  - **Fixed:** 191 layout issues; no text is smaller than 12.5 px.
+  - **New check:** `tests/e2e/ui_audit.mjs` checks every page and gallery tab at desktop, tablet and phone widths. It reports 0 issues and runs in the e2e suite (`ui`) and in CI.
+- **Up-to-date samples:**
+  - **GIF architecture sample:** now an AWS RAG app with official logos.
+  - **New samples:** the stage-panels and agent-loop GIFs.
+  - **Regenerated:** every GIF sample.
+- **GIF header:** the Claude mark is placed from the title's measured width, so it never touches a short, wide title.
+- **CI:**
+  - The workflow file parses again (the concurrency block).
+  - The render job installs Pillow for the e2e motion checks.
+  - All 9 test jobs pass on Windows, macOS and Linux.
+
 ## 4.0.2
 
 - **Windows:** every subprocess output and the approval hook's input are read as UTF-8, so a Windows code page can no longer break them. `test_platform` now refuses any subprocess text read without an encoding.

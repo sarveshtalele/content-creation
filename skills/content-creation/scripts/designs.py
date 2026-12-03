@@ -186,6 +186,15 @@ ARCH = [
    {'title': 'Build', 'input': {'icon': 'doc', 'label': 'spec.md'}, 'core': {'icon': 'logo:claude-code', 'label': 'Claude Code'}, 'outputs': [{'icon': 'list', 'label': 'plan.md'}, {'icon': 'code', 'label': 'Code and tests'}], 'caption': 'No code without a plan.'},
    {'title': 'Test', 'input': {'icon': 'code', 'label': 'Pull request'}, 'core': {'icon': 'logo:github-actions', 'label': 'GitHub Actions'}, 'outputs': [{'icon': 'check', 'label': 'Evals pass'}, {'icon': 'eye', 'label': 'Review findings'}], 'caption': 'Checks run first.'},
    {'title': 'Deploy', 'input': {'icon': 'check', 'label': 'Approved PR'}, 'core': {'icon': 'users', 'label': 'Release manager'}, 'outputs': [{'icon': 'lock', 'label': 'Release gate'}, {'icon': 'rocket', 'label': 'Production'}], 'caption': 'A person ships it.'}]}),
+ ('loop', 'Agent loop', 'Numbered steps, a loop that repeats and side panels for memory, guardrails and reviews', 'Agents, workflows with retries, products explained end to end',
+  {'title': 'How an agent loop works', 'style': 'loop', 'steps': [
+   {'title': 'Goal', 'items': [{'icon': 'target', 'label': 'Weekly report'}]},
+   {'title': 'Plan', 'checklist': ['Query the data', 'Draw the chart'], 'next': 'plan'},
+   {'title': 'Act', 'items': [{'icon': 'terminal', 'label': 'Run tools'}, {'icon': 'database', 'label': 'Read data'}]},
+   {'title': 'Evaluate', 'question': 'Goal met?', 'next': 'not yet'}],
+   'loop': {'from': 2, 'to': 3, 'label': 'Agent loop', 'back': 'retry'},
+   'side': [{'title': 'Memory', 'tone': 'memory', 'icon': 'database', 'text': 'State and decisions', 'step': 2, 'label': 'read, write', 'dir': 'both'},
+            {'title': 'Human review', 'tone': 'human', 'icon': 'users', 'text': 'Resolve, approve', 'step': 3, 'label': 'blocked'}]}),
 ]
 for _st, _nm, _tag, _best, _smp in ARCH:
     DESIGNS.append({'id': 'arch-' + _st, 'group': 'architecture', 'family': 'Architecture', 'name': _nm, 'tag': _tag, 'blurb': _tag + '. Best for: ' + _best.lower() + '.', 'best_for': _best, 'theme': 'paper',
@@ -229,7 +238,7 @@ def assemble(items, closing, theme, single, brand_name):
 
 # GIF styles shown on the studio's GIF page (preview stills are studio/samples/gif-<id>.jpg, made by gif_samples.py)
 GIF_STYLES = [
-    {'id': 'arch', 'name': 'Architecture diagram', 'tag': 'Whiteboard sketch, cloud architecture, swimlanes or sequence; flow runs on every connector', 'best': 'How a system or a whole post fits together'},
+    {'id': 'arch', 'name': 'Architecture diagram', 'tag': 'Sketch, cloud, swimlanes, sequence, stage panels or agent loop, with official logos; flow runs on every connector', 'best': 'How a system or a whole post fits together'},
     {'id': 'chart', 'name': 'Animated chart', 'tag': 'Any of the 21 charts, drawn and revealed', 'best': 'Flows, shares, trends and comparisons with real figures'},
     {'id': 'grid', 'name': 'Card grid poster', 'tag': 'Numbered cards, each with a small moving diagram', 'best': 'Lists of 4, 6 or 9 ideas, tools or algorithms'},
     {'id': 'hub', 'name': 'Hub and cards', 'tag': 'One idea in the middle, nine parts around it', 'best': 'A concept with many parts'},

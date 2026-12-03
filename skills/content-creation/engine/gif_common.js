@@ -27,6 +27,7 @@ export function header(S) {
   const g = S.g, tt = g.title, tsz = tt.length > 26 ? 52 : 60, tw = tt.length * tsz * .52;
   const sp = E(S.root, 'abs', `left:${Math.max(24, 540 - tw / 2 - 66)}px;top:20px;width:48px;height:48px`, spark(48, C.clay));
   const title = tx(S.root, 'g-title', tt, { x: 0, y: 12, w: W, h: 78, size: tsz, weight: 600, font: 'serif', align: 'center' });
+  const real = title.firstChild && title.firstChild.getBoundingClientRect().width; if (real) sp.style.left = Math.max(24, 540 - real / 2 - 64) + 'px';   // measured, not estimated: wide serif titles never touch the mark
   const sub = tx(S.root, 'g-sub', g.subtitle, { x: 20, y: 92, w: W - 40, h: 40, size: g.subtitle.length > 52 ? 25 : 29, weight: 500, color: C.clayD, align: 'center' });
   const ul = E(S.root, 'abs', `left:${540 - 90}px;top:138px;width:180px;height:6px;border-radius:3px;background:${C.clay};transform-origin:50% 50%`);
   S.A.push(u => { enter(sp, u, .05, { sc: .5, dy: 0, pop: true, d: .6 }); enter(title, u, .1, { dy: 16, d: .5 });

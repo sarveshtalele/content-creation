@@ -8,7 +8,7 @@ def one(name):
     W = tempfile.mkdtemp(prefix='gifs-'); st = json.load(open(os.path.join(F, name + '.story.json'), encoding='utf-8'))
     if 'gif' not in st: return name, 'skipped (no GIF in this fixture)'
     tpl = st['gif'].get('template', 'hub'); py = sys.executable
-    if tpl == 'arch' and st['gif'].get('arch', {}).get('style') == 'panels': tpl = 'arch-panels'   # its own sample next to gif-arch
+    if tpl == 'arch' and st['gif'].get('arch', {}).get('style') in ('panels', 'loop'): tpl = 'arch-' + st['gif']['arch']['style']   # its own sample next to gif-arch
     subprocess.run([py, os.path.join(H, 'studio.py'), 'ingest', os.path.join(F, name + '.md'), '--out', W], capture_output=True)
     shutil.copy(os.path.join(F, name + '.story.json'), os.path.join(W, 'story.json'))
     sys.path.insert(0, H); import gates as GT; GT.approve_ui(W, 'sample build')

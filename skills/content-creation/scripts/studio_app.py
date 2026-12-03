@@ -58,6 +58,12 @@ def serve(port=0, open_browser=True, state_path=None):
                 b = ST.brand(); return self._json(200, {'designs': DS.public(), 'themes': DS.THEMES, 'gifStyles': DS.GIF_STYLES, 'icons': DS.ICONS, 'brand': {'name': b.get('name', ''), 'tagline': b.get('tagline', '')}, 'customPhoto': os.path.isfile(ST.USER_PHOTO)})
             if u.path == '/api/library':
                 it, idx = LB.items(); lib_index.clear(); lib_index.update(idx); return self._json(200, {'items': it})
+            if u.path == '/api/projects':
+                pr, idx = LB.projects(); it, idx2 = LB.items(); lib_index.clear(); lib_index.update(idx2); lib_index.update(idx)
+                import gallery as GL
+                return self._json(200, {'projects': pr, 'stages': LB.STAGES, 'items': it[:6], 'designs': len(GL.items())})
+            if u.path == '/api/brand':
+                b = ST.brand(); return self._json(200, {k: b.get(k, '') for k in ('name', 'tagline', 'follow')} | {'cta': b.get('post_cta', []), 'photo': os.path.isfile(ST.USER_PHOTO), 'avatar': os.path.isfile(ST.USER_AVATAR)})
             if u.path == '/api/hooks':
                 import hooks as HK; qs = (q.get('text') or [''])[0][:6000]
                 return self._json(200, {'carousel': HK.suggest(qs, 'carousel', 5) if qs.strip() else [], 'line': HK.suggest(qs, 'line', 6) if qs.strip() else [], 'library': HK.load(), })
@@ -117,6 +123,13 @@ def serve(port=0, open_browser=True, state_path=None):
                         J['files'] = sorted(os.path.join(od, f) for f in os.listdir(od) if f.endswith(('.mp4', '.md', '.jpg'))) if os.path.isdir(od) else []
                         J['state'] = 'done' if p_.returncode == 0 else ('failed-steps' if p_.returncode == 3 and J['files'] else 'error')
                     threading.Thread(target=go, daemon=True).start(); return self._json(200, {'job': jid})
+                if u.path == '/api/brand':   # name, tagline, follow word and CTA lines, with the same limits as studio.py brand
+                    import argparse, contextlib, io
+                    ns = argparse.Namespace(name=body.get('name'), tagline=body.get('tagline'), follow=body.get('follow'), cta=[x for x in (body.get('cta') or []) if str(x).strip()] or None,
+                                            avatar=None, photo=None, voice=None, speed=None, reset=False)
+                    buf = io.StringIO()
+                    with contextlib.redirect_stdout(buf): rc = ST.set_brand(ns)
+                    return self._json(200 if not rc else 400, {'ok': not rc, 'log': buf.getvalue()[-1500:]})
                 if u.path == '/api/request':
                     kind = body.get('kind'); 
                     if kind not in ('gif', 'reel', 'post', 'banner'): return self._json(400, {'error': 'Unknown kind.'})
@@ -127,6 +140,7 @@ def serve(port=0, open_browser=True, state_path=None):
                     word = {'gif': 'a LinkedIn GIF', 'reel': 'a Reel (Claude light theme unless I say otherwise)', 'post': 'a LinkedIn post', 'banner': 'a LinkedIn newsletter banner (studio.py thumbs --sizes newsletter --layouts banner, with my cut-out photo)'}[kind]
                     prompt = f'Use content-creation to make {word} about: {topic}.' + (f' Source: {src}.' if src else '') + (f' Notes: {note}.' if note else '') + (f' Open with this pattern, filled with the real topic and real numbers: "{hook}".' if hook else '') + (f' {extra}.' if extra else '') + ' Ask me before building anything that needs a choice, then run the build in the background and tell me when it is done.'
                     if design and kind == 'gif' and design in {g['id'] for g in DS.GIF_STYLES}: prompt += f' Use the "{design}" GIF template (gif.template = "{design}").'
+                    elif design and kind == 'gif' and design in ('arch/panels', 'arch/loop'): prompt += f' Use the "arch" GIF template with style "{design[5:]}" (gif.template = "arch", gif.arch.style = "{design[5:]}").'
                     elif design and kind == 'post' and design in DS.BY_ID: prompt += f' The post image is the "{DS.BY_ID[design]["name"]}" design ({design}): build it with studio.py build --artifacts carousel, single slide, in the Claude light theme.'
                     return self._json(200, {'ok': True, 'prompt': prompt})
             self._send(404, 'not found', 'text/plain')

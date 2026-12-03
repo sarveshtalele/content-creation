@@ -48,7 +48,7 @@ Ranked GIF diagrams · chart carousels · narrated Reels with designed covers ·
 | **GIF** | 1080x1350 looping GIF (under 5 MB) + the same loop as an MP4 video + still PNG | 16 templates (funnel, pipeline, orbit, exploded layers, skyline, conveyor, card grid… and an **animated chart** template for any of the 21 charts), **ranked for your content**; you choose. The complete diagram is on screen from the first frame; only the flow moves (dots on connectors, pulses, belts), in a seamless loop |
 | **Carousel** | PDF + one PNG per slide + first-comment text | 5 cover layouts and over 30 slide types, including **21 chart slides**: lollipop, dumbbell, slope, bullet, radar, sankey, alluvial, network, arc, flowchart, donut, waffle, treemap, sunburst, mind map, decision tree, timeline, Gantt, waterfall, line/area, heatmap |
 | **Reel** | 1080x1920 MP4 with offline narration and subtitles | Claude light theme by default, kinetic word-by-word hook, masked scene reveals, camera push, animated counters, particles on connectors |
-| **Architecture diagram** | GIF and MP4 video (flowing connectors and icons that come alive step by step), PNG and carousel slide | One diagram for a whole post in five styles: Excalidraw-like **sketch**, **cloud** reference architecture, **swimlane** flowchart, **sequence** diagram, numbered **stage panels**; with **official logos** (AWS, Google Cloud, Azure, Claude, GitHub, Slack, Kubernetes and 200 more) for every technology the source names |
+| **Architecture diagram** | GIF and MP4 video (flowing connectors and icons that come alive step by step), PNG and carousel slide | One diagram for a whole post in six styles: Excalidraw-like **sketch**, **cloud** reference architecture, **swimlane** flowchart, **sequence** diagram, numbered **stage panels**, **agent loop**; with **official logos** (AWS, Google Cloud, Azure, Claude, GitHub, Slack, Kubernetes and 200 more) for every technology the source names |
 | **Thumbnail / blog cover** | PNG per size and layout | YouTube 1280×720, Open Graph 1200×630, LinkedIn newsletter 1920×1080, dev.to 1000×420, Hashnode 1600×840; six layouts, each with your photo, name and tagline (face, number, diagram, versus, editorial, and the **newsletter banner** with your cut-out photo) following current thumbnail research |
 | **Reel cover** | 1080x1920 PNG per layout + poster JPG | Designed (not a video frame): hero, question, number, split, face; safe for the profile-grid crop and the Reels buttons |
 | **Walkthrough video** | 1080x1920 MP4 + E2E report | A real guide run in a browser by **Playwright**: every step is performed, checked (expected vs actual) and shown with a cursor, a highlight and a Verified/Failed badge |
@@ -62,15 +62,15 @@ Every image below was made by content-creation from a fixture source, and every 
 
 ### Architecture diagrams
 
-One diagram for a whole post or blog, in five styles. As a GIF the complete diagram is on screen from the first frame and only the flow moves: dots run along every connector and the icons come alive step by step. The same diagram is also a PNG and a carousel slide. Any icon can be an [official logo](#official-logos) of a technology the source names.
+One diagram for a whole post or blog, in six styles. As a GIF the complete diagram is on screen from the first frame and only the flow moves: dots run along every connector and the icons come alive step by step. The same diagram is also a PNG and a carousel slide. Any icon can be an [official logo](#official-logos) of a technology the source names.
 
 | Sketch (Excalidraw-like) | Cloud reference architecture | Swimlane flowchart |
 |:---:|:---:|:---:|
 | <img src="docs/img/arch/sketch.jpg" alt="Sketch-style architecture diagram: how an agent uses its tools" width="250"> | <img src="docs/img/arch/cloud.jpg" alt="Cloud architecture diagram with official AWS logos: how a RAG app on AWS answers a question" width="250"> | <img src="docs/img/arch/flow.jpg" alt="Swimlane flowchart with the GitHub Actions logo: how a pull request gets merged" width="250"> |
 | `arch-sketch` | `arch-cloud` | `arch-flow` |
-| **Sequence diagram** | **Stage panels** | **Stage panels as a GIF** |
-| <img src="docs/img/arch/sequence.jpg" alt="Sequence diagram: signing in with OAuth" width="250"> | <img src="docs/img/arch/panels.jpg" alt="Stage panels with official logos: from idea to production with Claude Code" width="250"> | <img src="docs/img/arch/panels.gif" alt="Animated stage panels: each stage lights up in turn and its icons come alive" width="250"> |
-| `arch-sequence` | `arch-panels` | GIF template `arch`, style `panels` |
+| **Sequence diagram** | **Stage panels** | **Agent loop** |
+| <img src="docs/img/arch/sequence.jpg" alt="Sequence diagram: signing in with OAuth" width="250"> | <img src="docs/img/arch/panels.jpg" alt="Stage panels with official logos: from idea to production with Claude Code" width="250"> | <img src="docs/img/arch/loop.jpg" alt="Agent loop: numbered steps, a loop that repeats, and side panels for memory and human review" width="250"> |
+| `arch-sequence` | `arch-panels` (GIF: `arch/panels`) | `arch-loop` (GIF: `arch/loop`) |
 
 ### Charts
 
@@ -102,6 +102,10 @@ Six layouts at YouTube, Open Graph, LinkedIn newsletter, dev.to and Hashnode siz
 | <img src="docs/img/gallery/reelcover-number.jpg" alt="Number Reel cover" width="160"> | <img src="docs/img/gallery/reelcover-hero.jpg" alt="Hero Reel cover" width="160"> | <img src="docs/img/gallery/reelcover-face.jpg" alt="Face Reel cover" width="160"> | <img src="docs/img/gallery/walkthrough.jpg" alt="Walkthrough video poster" width="160"> |
 
 ## How it works
+
+<img src="docs/img/how-it-works.gif" alt="How content-creation works, drawn by content-creation as an agent-loop diagram: source, ingest and rank, plan with you, then a build loop of build, collect results, review and fix, with human review, memory, guardrails and delivery on the side" width="540">
+
+*This diagram was made by the plugin itself, with the new `loop` style ([fixture](skills/content-creation/fixtures/loop.story.json)).*
 
 ```mermaid
 flowchart LR
@@ -335,7 +339,7 @@ Ask your agent with the article, docs page, repository or your own notes, and na
 /content-creation https://example.com/how-our-rag-app-works  architecture diagram
 ```
 
-1. The agent reads the source and shows the ranked designs. Pick a style by its ID: `arch-sketch`, `arch-cloud`, `arch-flow`, `arch-sequence` or `arch-panels`. As a GIF, the template is `arch`.
+1. The agent reads the source and shows the ranked designs. Pick a style by its ID: `arch-sketch`, `arch-cloud`, `arch-flow`, `arch-sequence`, `arch-panels` or `arch-loop`. As a GIF, the template is `arch`.
 2. It writes the plan (style, outline, the logo or icon for each block) and waits for you to type `approve plan XXXX`.
 3. It writes the diagram from the source: zones, components and the connections between them, with official logos for the technologies the source names. Every label must appear in the source.
 4. You get three files in `outputs/<slug>/`:
@@ -344,7 +348,7 @@ Ask your agent with the article, docs page, repository or your own notes, and na
    - `<slug>-linkedin.png`: the complete diagram as one image
 5. For a narrated video that explains the system step by step, ask for a **Reel** too. For a slide, ask for a carousel with an `arch` slide.
 
-In the Design Studio, the architecture cards in the gallery show the five styles. Open one to edit and render a slide, or to prepare the request for your agent.
+In the Design Studio, the Architecture tab of the gallery shows the six styles, as slides and as GIFs. Open one to edit and render a slide, or to prepare the request for your agent.
 
 ### Design catalogue
 
@@ -356,7 +360,9 @@ The catalogue shows every GIF template, carousel cover and slide (including the 
 
 ### Design Studio web app
 
-Create media by chatting with your agent. Use the web app to check designs against your source, edit content and re-render.
+Create media by chatting with your agent. Use the web app to see where every project stands, check designs against your source, edit content and re-render.
+
+<img src="docs/img/studio-dashboard.jpg" alt="The Design Studio dashboard: counts, projects with their approval tracker, start something new, recent outputs" width="760">
 
 
 ```bash
@@ -365,16 +371,18 @@ python3 skills/content-creation/scripts/studio.py studio    # prints a private 1
 
 | Workspace | What you do there |
 |---|---|
-| **Gallery** (home) | Every design in every media, filterable, with motion previews on hover and "Best fit" ranking for your source; open a card to copy its ID, render it here or prepare a request |
+| **Dashboard** (home) | What waits for your approval, with the exact line to type in your agent; every project's six-step tracker (Plan, Approve plan, Build, Review, Approve final, Delivered); start from a source; recent outputs. Read-only: it never approves anything |
+| **Gallery** | Every design, grouped by what it explains, in tabs (All, GIF, Architecture, Carousel, Reel, Thumbnails and banners, Walkthrough), with search, best fit for your source, official logos and animated filters, and motion on hover. Cards in a row share one height; open one to copy its ID, render it here or prepare a request for your agent |
 | **GIF** | Pick from all 16 templates, ranked with a fit bar and a reason. Choose a hook, then hand the request to your agent |
 | **Carousel** | Pick a cover and up to five chart slides (ranked) and edit the content. Builds the PDF and PNGs directly |
 | **Reel** | Pick a spoken hook, an opening visual, a format and a look. The matrix shows the motion it chose |
 | **Reel cover** | Write a hook and render every layout directly |
 | **Walkthrough video** | Build the steps in a form, then run, verify and render. Live progress, the video and the E2E report appear on the page |
 | **Post** | Pick a hook and an optional image design |
-| **Library** | Everything made on this computer, with previews and downloads |
+| **Projects** | Every real project with its workflow stage, then every output with previews and downloads. Temporary test and sample runs are not listed |
+| **Brand and CTA** | Name, follow word, tagline and the post's closing lines, with a live preview of the CTA pill |
 
-The app is local only: it listens on 127.0.0.1, uses a random token for each session and refuses requests from other hosts.
+The app is local only: it listens on 127.0.0.1, uses a random token for each session and refuses requests from other hosts. Every page is checked at desktop, tablet and phone widths by a Playwright layout audit (`tests/e2e/ui_audit.mjs`): no text under 12 px, nothing cut off or spilling, even gallery rows, no sideways scrolling.
 
 ### Command line
 

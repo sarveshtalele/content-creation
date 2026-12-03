@@ -1,6 +1,6 @@
 # Architecture diagrams
 
-One diagram for a whole post, article, repository or system, in five styles. The same diagram renders as:
+One diagram for a whole post, article, repository or system, in six styles. The same diagram renders as:
 - **GIF** (`gif.template: "arch"`), 1080x1350:
   - the complete diagram is on screen from the first frame
   - only the flow moves: dots run along every connector and the icons come alive step by step, in one seamless loop
@@ -15,6 +15,7 @@ One diagram for a whole post, article, repository or system, in five styles. The
 | `flow` | `arch-flow` | processes, approvals, agent loops: swimlanes, decision diamonds, loop-backs | ![](img/arch/flow.jpg) |
 | `sequence` | `arch-sequence` | protocols and request journeys: who calls whom, in order | ![](img/arch/sequence.jpg) |
 | `panels` | `arch-panels` | lifecycles, playbooks, service overviews: numbered stage cards | ![](img/arch/panels.jpg) |
+| `loop` | `arch-loop` | agents and workflows with retries, a product explained end to end: numbered steps, a loop, side panels | ![](img/arch/loop.jpg) |
 
 Every text comes from the source (`check` refuses ungrounded words). Every icon can be an [official logo](LOGOS.md) of a technology the source names.
 
@@ -85,11 +86,39 @@ Tips:
 
 As a GIF, the active stage lights up in turn, its icons lift and glow, and dots run along the dashed wires. On a carousel slide, keep to 4 panels with short captions, because a slide holds about 60 words.
 
+### `loop` (agent loop, new in 4.1)
+
+The plugin's own "How content-creation works" diagram (top of the README) is drawn with it: [fixtures/loop.story.json](../skills/content-creation/fixtures/loop.story.json).
+
+```json
+{ "style": "loop",
+  "steps": [
+    {"title": "Plan with you", "checklist": ["Questions", "Design ID", "Logos and icons"], "file": "plan.md", "next": "approved plan"},
+    {"title": "Build", "items": [{"icon": "logo:playwright", "label": "Playwright"}, {"icon": "logo:python", "label": "Python"}]},
+    {"title": "Review", "question": "Gates pass?", "next": "not yet"},
+    {"title": "Fix the story", "items": [{"icon": "pencil", "label": "Rewords"}, {"icon": "pause", "label": "Stops"}]}],
+  "loop": {"from": 1, "to": 3, "label": "Build loop", "back": "try again"},
+  "side": [
+    {"title": "Human review", "tone": "human", "icon": "users", "text": "You type approve plan", "step": 0, "label": "first gate"},
+    {"title": "Memory", "tone": "memory", "icon": "database", "text": "story.json, plan.md and your brand", "step": 1, "label": "read and write", "dir": "both"}] }
+```
+
+| Field | Limit |
+|---|---|
+| `steps` | 3-8, numbered automatically; `title` <= 18 (in the label tile on the left) |
+| step content | exactly one of `items[1-5]{icon, label<=16}` (4 at most when there are side panels), `checklist[1-4]` (each <= 22), `question` <= 18 (a decision diamond) |
+| `file?` | <= 14, a file pill on the right of the step (for example `plan.md`) |
+| `next?` | <= 24, the label on the arrow to the next step |
+| `loop?` | `from` < `to` (step indexes): a dashed bracket around those steps with a pill label <= 14, and a "back" arrow (label <= 10) from the last step to the first |
+| `side?` | 1-4 panels on the right, one per step: `title` <= 16, `tone` `memory` (purple), `guardrail` (dark green), `human` (brown) or `done` (green), `icon`, `text` <= 40, `step` index, arrow `label?` <= 14, `dir?` `to` (default), `from` or `both` |
+
+As a GIF, each step lights up in turn, its icons pop, and dots run along every arrow, including the loop's back arrow and the side arrows. On a carousel slide, keep to 4 steps and 2 side panels, because a slide holds about 60 words.
+
 ## Motion
 
 - Every connector gets travelling dots. The loop length divides every period, so the loop is seamless.
 - Icons pop, tilt and glow in workflow order: node order, step order, or input then core per panel. Every icon bobs gently.
-- `panels` adds the stage highlight sweep.
+- `panels` and `loop` add the stage highlight sweep.
 - Frame 0 equals the finished still, and the last frame flows into the first. `tests/e2e/run_all.py` checks both.
 
 ## From any article, step by step

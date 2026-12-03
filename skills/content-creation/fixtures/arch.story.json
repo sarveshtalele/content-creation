@@ -5,7 +5,7 @@
  },
  "gif": {
   "template": "arch",
-  "title": "How a RAG app answers a question",
+  "title": "A RAG app on AWS",
   "subtitle": "From the question in the web app to a cited answer",
   "arch": {
    "style": "cloud",
@@ -32,9 +32,9 @@
     },
     {
      "id": "gw",
-     "title": "API gateway",
+     "title": "API Gateway",
      "sub": "auth and rate limits",
-     "icon": "shield",
+     "icon": "logo:aws-api-gateway",
      "zone": 1
     },
     {
@@ -46,22 +46,24 @@
     },
     {
      "id": "llm",
-     "title": "Language model",
+     "title": "Claude on Bedrock",
      "sub": "writes the answer",
-     "icon": "chip",
+     "icon": "logo:claude",
      "zone": 2
     },
     {
      "id": "vec",
-     "title": "Vector index",
-     "icon": "database",
-     "zone": 3
+     "title": "OpenSearch",
+     "icon": "logo:aws-open-search",
+     "zone": 3,
+     "sub": "vector index"
     },
     {
      "id": "docs",
-     "title": "Document store",
-     "icon": "folder",
-     "zone": 3
+     "title": "Amazon S3",
+     "icon": "logo:aws-s3",
+     "zone": 3,
+     "sub": "document store"
     }
    ],
    "edges": [

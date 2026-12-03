@@ -22,11 +22,14 @@ def items():
     out = []
     for g in DS.GIF_STYLES:
         out.append({'id': g['id'], 'media': 'gif', 'category': GIF_FAMILY.get(g['id'], 'Diagrams'), 'name': g['name'], 'tag': g['tag'], 'best': g['best'],
-                    'img': f"gif-{g['id']}.jpg", 'motion': f"gif-{g['id']}.mp4" if _has(f"gif-{g['id']}.mp4") else None, 'aspect': '4/5', 'action': 'request'})
+                    'img': f"gif-{g['id']}.jpg", 'motion': f"gif-{g['id']}.mp4" if _has(f"gif-{g['id']}.mp4") else None, 'aspect': '4/5', 'action': 'request', 'logos': g['id'] == 'arch'})
+    for st, nm, tag in (('panels', 'Stage panels GIF', 'Numbered stage cards that light up in turn, with official logos'), ('loop', 'Agent loop GIF', 'Numbered steps, a loop that repeats and side panels; each step lights up in turn')):
+        out.append({'id': 'arch/' + st, 'media': 'gif', 'category': 'Architecture', 'name': nm, 'tag': tag, 'best': 'Workflows, lifecycles and products explained end to end',
+                    'img': f'gif-arch-{st}.jpg', 'motion': f'gif-arch-{st}.mp4' if _has(f'gif-arch-{st}.mp4') else None, 'aspect': '4/5', 'action': 'request', 'logos': True})
     cat = {'cover': 'Covers', 'infographic': 'Infographics', 'architecture': 'Architecture'}
     for d in DS.DESIGNS:
         c = cat.get(d['group']) or ('Charts: ' + d.get('family', '').lower())
-        out.append({'id': d['id'], 'media': 'carousel', 'category': c, 'name': d['name'], 'tag': d['tag'], 'best': d['best_for'], 'img': d['id'] + '.jpg', 'motion': None, 'aspect': '4/5', 'action': 'render'})
+        out.append({'id': d['id'], 'media': 'carousel', 'category': c, 'name': d['name'], 'tag': d['tag'], 'best': d['best_for'], 'img': d['id'] + '.jpg', 'motion': None, 'aspect': '4/5', 'action': 'render', 'logos': 'logo:' in str(d.get('sample'))})
     for k, v in REEL_COVERS.items():
         out.append({'id': 'reelcover-' + k, 'layout': k, 'media': 'reel', 'category': 'Reel covers', 'name': k.title() + ' cover', 'tag': v, 'best': 'The 1080x1920 cover of a Reel', 'img': f'reelcover-{k}.jpg', 'motion': None, 'aspect': '9/16', 'action': 'cover'})
     out.append({'id': 'reel', 'media': 'reel', 'category': 'Reels', 'name': 'Narrated Reel', 'tag': 'Claude light, kinetic hook, camera moves, counters, your CTA on every frame', 'best': 'Explaining one idea in under a minute',

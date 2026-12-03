@@ -25,7 +25,7 @@ SPEC = {
           'card': {'title': S(3, 26), 'note': S(0, 22)}},
   'gif_templates': {
     'template': 'arch | chart | grid | hub | columns | pipeline | lanes | ecosystem | framework | exploded | isoflow | orbit | stairs | tower | skyline | conveyor | funnel   (run: studio.py pick DIR to get the best fit; every template: gif.title, gif.subtitle, 1080x1350, flowing-dot arrows)',
-    'arch': 'architecture diagram of the whole post, flow animated on every connector: gif.arch{style sketch|cloud|flow|sequence; sketch/cloud: zones[1-5]{title} nodes[2-14]{id,title<=22,sub?<=36,icon?,zone} edges[1-18]{from,to,label?<=18,dashed?}; flow: lanes[1-4]{title} steps[3-10]{id,title<=26,lane,icon?,kind step|decision|start|end} edges?; sequence: actors[2-5]{title<=16,icon?} messages[2-10]{from,to (actor index),text<=34,reply?}; panels (numbered stage cards, input -> core -> outputs): panels[2-6]{title<=18,input{icon,label<=18},core{icon,label<=18},outputs[1-3]{icon,label<=20},caption?<=60}}. Any icon may be an official logo, logo:NAME (studio.py logos QUERY), only for technologies the source names',
+    'arch': 'architecture diagram of the whole post, flow animated on every connector: gif.arch{style sketch|cloud|flow|sequence; sketch/cloud: zones[1-5]{title} nodes[2-14]{id,title<=22,sub?<=36,icon?,zone} edges[1-18]{from,to,label?<=18,dashed?}; flow: lanes[1-4]{title} steps[3-10]{id,title<=26,lane,icon?,kind step|decision|start|end} edges?; sequence: actors[2-5]{title<=16,icon?} messages[2-10]{from,to (actor index),text<=34,reply?}; panels (numbered stage cards, input -> core -> outputs): panels[2-6]{title<=18,input{icon,label<=18},core{icon,label<=18},outputs[1-3]{icon,label<=20},caption?<=60}; loop (agent loop: numbered steps, a loop bracket, side panels): steps[3-8]{title<=18, one of items[1-5]{icon,label<=16} | checklist[1-4]<=22 | question<=18, file?<=14, next?<=24 (label on the arrow to the next step)}, loop?{from,to (step indexes),label<=14,back?<=10}, side?[1-4]{title<=16,tone memory|guardrail|human|done,icon,text<=40,step (index),label?<=14,dir? to|from|both}}. Any icon may be an official logo, logo:NAME (studio.py logos QUERY), only for technologies the source names',
     'chart': 'any of the 21 chart slides animated: gif.chart{type lollipop|dumbbell|slope|bullet|radar|sankey|alluvial|network|arc|flowchart|donut|waffle|treemap|sunburst|mindmap|decision|timeline|gantt|waterfall|line|heatmap, ...the same fields as the carousel slide (docs/CAROUSEL.md)}; data charts take only figures from the source',
     'grid': 'poster of 4, 6 or 9 numbered cards, each with a mini diagram: gif.grid{kicker?,legend[0-4]{label<=20,group},cards[4|6|9]{motif bars|curve|tree|flow|cluster|network|loop|steps|split|pixels,caption<=30,title<=24,sub 10-70,group}}  (also carousel slide type grid)',
     'hub': 'one concept, 9 parts around it: gif.hub{title,steps[<=3],tagline}, gif.groups{blue,green,clay -> label}, gif.cards[9]{title,icon,group,body}',
@@ -271,7 +271,7 @@ CHART_SPEC = {
  'heatmap': cD(rows=cL(3, 6, cS(2, 24)), cols=cL(3, 6, cS(1, 16)), cells=cL(3, 6, cL(3, 6, cN)), unit=cS(0, 3, True), legend=cD(True, lo=cS(1, 20), hi=cS(1, 20))),
 }
 
-ARCH_STYLES = ('sketch', 'cloud', 'flow', 'sequence', 'panels')
+ARCH_STYLES = ('sketch', 'cloud', 'flow', 'sequence', 'panels', 'loop')
 def check_arch(v, w, A, icons):
     """architecture diagram (engine/arch.js): sketch|cloud = zones + nodes + edges; flow = lanes + steps (+ edges); sequence = actors + messages"""
     if not isinstance(A, dict): v.e(f'{w}: object required'); return
@@ -287,6 +287,19 @@ def check_arch(v, w, A, icons):
             if sum(1 for n in (A.get('nodes') or []) if isinstance(n, dict) and n.get('zone', 0) == k) > 6: v.e(f'{w}: zone {k} has more than 6 nodes; split it into two zones')
         for i, e in enumerate(A.get('edges') or []):
             if isinstance(e, dict) and (e.get('from') not in ids or e.get('to') not in ids or e.get('from') == e.get('to')): v.e(f'{w}.edges[{i}]: from/to must be two different node ids')
+    elif st == 'loop':
+        check_spec(v, w, A, cD(steps=cL(3, 8, cD(title=cS(2, 18), items=('L?', 1, 5, cD(icon=cI, label=cS(2, 16))), checklist=('L?', 1, 4, cS(2, 22)), file=cS(0, 14, True), question=cS(0, 18, True), next=cS(0, 24, True))),
+                               loop=cD(True, **{'from': cN, 'to': cN, 'label': cS(2, 14), 'back': cS(0, 10, True)}),
+                               side=('L?', 1, 4, cD(title=cS(2, 16), tone=cE('memory', 'guardrail', 'human', 'done'), icon=cI, text=cS(2, 40), step=cN, label=cS(0, 14, True), dir=cE('to', 'from', 'both', opt=True)))), icons)
+        ns = len(A.get('steps') or [])
+        for i, s_ in enumerate(A.get('steps') or []):
+            if isinstance(s_, dict) and sum(1 for k in ('items', 'checklist', 'question') if s_.get(k)) != 1: v.e(f'{w}.steps[{i}]: give exactly one of items, checklist or question')
+            if isinstance(s_, dict) and A.get('side') and len(s_.get('items') or []) > 4: v.e(f'{w}.steps[{i}]: at most 4 items when there are side panels (the labels need the width)')
+        L_ = A.get('loop')
+        if isinstance(L_, dict) and not (isinstance(L_.get('from'), int) and isinstance(L_.get('to'), int) and 0 <= L_['from'] < L_['to'] < ns): v.e(f'{w}.loop: from/to must be step indexes with from < to < {ns}')
+        for i, d_ in enumerate(A.get('side') or []):
+            if isinstance(d_, dict) and not (isinstance(d_.get('step'), int) and 0 <= d_['step'] < ns): v.e(f'{w}.side[{i}].step must be a step index 0-{ns - 1}')
+        if len({d_.get('step') for d_ in A.get('side') or [] if isinstance(d_, dict)}) != len(A.get('side') or []): v.e(f'{w}.side: one side panel per step')
     elif st == 'panels':
         _io = cD(icon=cI, label=cS(2, 18))
         check_spec(v, w, A, cD(panels=cL(2, 6, cD(title=cS(2, 18), input=_io, core=_io, outputs=cL(1, 3, cD(icon=cI, label=cS(2, 20))), caption=cS(0, 60, True)))), icons)
@@ -475,7 +488,7 @@ def gif_texts(g):
         if isinstance(o, str): out.append((p, o))
         elif isinstance(o, dict):
             for k, x in o.items():
-                if k not in ('icon', 'group', 'kind', 'template', 'who', 'link', 'hold', 'H'): walk(x, f'{p}.{k}')
+                if k not in ('icon', 'group', 'kind', 'template', 'who', 'link', 'hold', 'H', 'tone', 'dir'): walk(x, f'{p}.{k}')
         elif isinstance(o, list):
             for i, x in enumerate(o): walk(x, f'{p}[{i}]')
     walk(g, 'gif'); return [(w, t) for w, t in out if t]
