@@ -396,6 +396,11 @@ def sha(p):
     with open(p, 'rb') as f:
         for c in iter(lambda: f.read(1 << 20), b''): h.update(c)
     return h.hexdigest()
+def gif_size(f):
+    """(width, height) from a GIF's header (logical screen size, bytes 6-9, little-endian); (0, 0) if it is not a GIF."""
+    with open(f, 'rb') as fh: hd = fh.read(10)
+    return struct.unpack('<HH', hd[6:10]) if hd[:3] == b'GIF' and len(hd) == 10 else (0, 0)
+
 def probe(env, f, entries):
     try: r = run(['ffprobe', '-v', 'error', '-show_entries', entries, '-of', 'json', f], env=env, quiet=True); return json.loads(r.stdout)
     except Exception: return {}   # ffprobe missing (ffmpeg-static ships only ffmpeg): callers fall back to duration_of()
@@ -427,6 +432,7 @@ def review(a):
     if 'gif' in B:
         f = B['gif']['file']; files.append(f); info = probe(env, f, 'stream=width,height,nb_frames:format=duration,size')
         st = (info.get('streams') or [{}])[0]; w, h = st.get('width', 0), st.get('height', 0); dur = float(info.get('format', {}).get('duration', 0) or 0)
+        if not w: w, h = gif_size(f)   # no ffprobe (setup ships only ffmpeg)
         G['gif.portrait_4x5'] = bool(w) and abs(w / h - .8) < .002; G['gif.size<=5MB'] = os.path.getsize(f) <= 5 * 1048576; G['gif.layout+readable'] = all(B['gif']['gates'].values())
         late = max(1.0, dur - 2.5); fh = [frame_hash(env, f, late + d, os.path.join(rd, '_h.png')) for d in (0, .3, .6)]
         G['gif.arrows_animating'] = len({x for x in fh if x}) >= 2

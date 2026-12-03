@@ -61,3 +61,9 @@ os.environ['CONTENT_CREATION_OUTPUTS'] = os.path.join(W, 'outputs'); od = ST.pub
 got = sorted(os.path.relpath(os.path.join(r, f), od).replace(os.sep, '/') for r, _, fs in os.walk(od) for f in fs)
 assert got == ['a.gif', 'a.mp4', 'a.pdf', 'carousel/a-01.png'], got
 print('CONTENT TESTS OK')
+
+# --- the 4:5 gate works without ffprobe: GIF size from the header
+_g = os.path.join(tempfile.mkdtemp(), 'a.gif'); open(_g, 'wb').write(b'GIF89a' + (1080).to_bytes(2, 'little') + (1350).to_bytes(2, 'little') + b'\x00' * 20)
+assert ST.gif_size(_g) == (1080, 1350)
+_n = os.path.join(tempfile.mkdtemp(), 'a.png'); open(_n, 'wb').write(b'\x89PNG' + b'\x00' * 20); assert ST.gif_size(_n) == (0, 0)
+print('gif header size ok')
